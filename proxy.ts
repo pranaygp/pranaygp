@@ -35,6 +35,10 @@ export function proxy(req: NextRequest) {
   const url = new URL(req.url);
   const subdomain = url.host.split(".")[0];
 
+  function redirect(destination: string, status = 308) {
+    return NextResponse.redirect(new URL(destination, url), status);
+  }
+
   console.log("Subdomain", subdomain);
 
   switch (subdomain) {
@@ -154,15 +158,6 @@ export const config = {
     "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };
-
-function redirect(url: string, status: number = 308) {
-  return new Response(null, {
-    status,
-    headers: {
-      Location: url,
-    },
-  });
-}
 
 // HTTP Basic Auth gate for the private dashboard. Returns a 401 Response when
 // credentials are missing/incorrect, or null when the request is authorized.
